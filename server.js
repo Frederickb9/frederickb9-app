@@ -1,116 +1,48 @@
-
-const express = require("express");
-const { MongoClient, ObjectId } = require("mongodb");
+require("node:dns").setServers(["8.8.8.8", "1.1.1.1"]);
 require("dotenv").config();
+const express = require("express");
+const { conectar } = require("./db");
+const crud = require("./crud");
+const busquedas = require("./busquedas");
+
+if (!process.env.MONGODB_URI || !process.env.DB_NAME) {
+    console.error("Faltan MONGODB_URI o DB_NAME en el .env");
+    process.exit(1);
+}
 
 const app = express();
-
 app.use(express.json());
 app.use(express.static("public"));
 
-const client = new MongoClient(process.env.MONGODB_URI);
+// Tipos: text, number, boolean, id (ObjectId), date
+app.use("/api/clientes", crud("clientes", {
+    nombre: "text", telefono: "text", correo: "text", departamento: "text", direccion: "text"
+}));
 
-let productos;
+app.use("/api/repartidores", crud("repartidores", {
+    nombre: "text", telefono: "text", zona: "text", disponible: "boolean"
+}));
 
-async function iniciarServidor() {
-    try {
-        await client.connect();
+app.use("/api/envios", crud("envios", {
+    clienteId: "id", repartidorId: "id", departamento: "text",
+    descripcion: "text", estado: "text", costo: "number", fecha: "date"
+}));
 
-        const db = client.db(process.env.DB_NAME);
-        productos = db.collection("producto");
+app.use("/api/busquedas", busquedas);
 
-        console.log("Conectado a MongoDB Atlas");
+app.use("/api", (req, res) => res.status(404).json({ error: "Ruta no encontrada" }));
 
-        app.listen(process.env.PORT || 3000, "0.0.0.0", () => {
-            console.log("Servidor ejecutándose en puerto 3000");
-        });
+app.use((err, req, res, next) => {
+    if (err.status && err.status < 500) return res.status(err.status).json({ error: err.message });
+    console.error(err);
+    res.status(500).json({ error: "Error interno del servidor" });
+});
 
-    } catch (error) {
-        console.error("Error de conexión:", error);
+const PORT = process.env.PORT || 3000;
+
+conectar()
+    .then(() => app.listen(PORT, "0.0.0.0", () => console.log(`Servidor ejecutándose en puerto ${PORT}`)))
+    .catch((e) => {
+        console.error("No se pudo conectar a MongoDB:", e.message);
         process.exit(1);
-    }
-}
-
-// CONSULTAR
-app.get("/api/productos", async (req, res) => {
-    try {
-        const datos = await productos.find({}).toArray();
-        res.json(datos);
-    } catch (error) {
-        res.status(500).json({ error: "Error al consultar" });
-    }
-});
-
-// REGISTRAR
-app.post("/api/productos", async (req, res) => {
-    try {
-        const { nombre, categoria, precio, stock } = req.body;
-
-        if (!nombre || !categoria ||
-            !Number.isFinite(precio) || precio < 0 ||
-            !Number.isInteger(stock) || stock < 0) {
-            return res.status(400).json({
-                error: "Datos inválidos"
-            });
-        }
-
-        const resultado = await productos.insertOne({
-            nombre,
-            categoria,
-            precio,
-            stock
-        });
-
-        res.status(201).json(resultado);
-
-    } catch (error) {
-        res.status(500).json({ error: "Error al registrar" });
-    }
-});
-
-// ACTUALIZAR
-app.put("/api/productos/:id", async (req, res) => {
-    try {
-        if (!ObjectId.isValid(req.params.id)) {
-            return res.status(400).json({ error: "ID inválido" });
-        }
-
-        const { nombre, categoria, precio, stock } = req.body;
-
-        if (!nombre || !categoria ||
-            !Number.isFinite(precio) || precio < 0 ||
-            !Number.isInteger(stock) || stock < 0) {
-            return res.status(400).json({ error: "Datos inválidos" });
-        }
-
-        const resultado = await productos.updateOne(
-            { _id: new ObjectId(req.params.id) },
-            { $set: { nombre, categoria, precio, stock } }
-        );
-
-        res.json(resultado);
-
-    } catch (error) {
-        res.status(500).json({ error: "Error al actualizar" });
-    }
-});
-
-// ELIMINAR
-app.delete("/api/productos/:id", async (req, res) => {
-    try {
-        if (!ObjectId.isValid(req.params.id)) {
-            return res.status(400).json({ error: "ID inválido" });
-        }
-
-        const resultado = await productos.deleteOne({
-            _id: new ObjectId(req.params.id)
-        });
-
-        res.json(resultado);
-
-    } catch (error) {
-        res.status(500).json({ error: "Error al eliminar" });
-    }
-});
-
-iniciarServidor();
+    });

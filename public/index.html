@@ -3,121 +3,50 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gestión de productos</title>
+  <meta name="color-scheme" content="light dark">
+  <title>RapidExpress</title>
   <link rel="stylesheet" href="style.css">
+  <script>
+    try { document.documentElement.dataset.tema = localStorage.getItem("tema") || (matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro"); } catch (e) {}
+  </script>
+  <script src="app.js" defer></script>
 </head>
 <body>
-  <h1>Gestión de productos</h1>
-  <p>Frederick Adrian Benavidez Flores - Puerto 8006</p>
+  <aside id="lateral">
+    <div class="marca">
+      <span class="logo">RX</span>
+      <div><strong>RapidExpress</strong><small>Frederick Adrian Benavidez Flores</small></div>
+    </div>
+    <nav id="menu" aria-label="Secciones">
+      <a href="#inicio" data-v="inicio">Resumen</a>
+      <a href="#clientes" data-v="clientes">Clientes <b id="b-clientes"></b></a>
+      <a href="#repartidores" data-v="repartidores">Repartidores <b id="b-repartidores"></b></a>
+      <a href="#envios" data-v="envios">Envíos <b id="b-envios"></b></a>
+      <a href="#busquedas" data-v="busquedas">Búsquedas</a>
+    </nav>
+    <button id="tema" type="button"></button>
+  </aside>
 
-  <h2 id="tituloFormulario">Registrar producto</h2>
-  <form id="formulario">
-    <input type="hidden" id="id">
-    <input type="text" id="nombre" placeholder="Nombre" required>
-    <input type="text" id="categoria" placeholder="Categoría" required>
-    <input type="number" id="precio" placeholder="Precio" step="0.01" required>
-    <input type="number" id="stock" placeholder="Stock" required>
-    <button type="submit">Guardar</button>
-    <button type="button" onclick="limpiar()">Cancelar</button>
-  </form>
+  <main>
+    <header class="barra">
+      <h1 id="titulo">Resumen</h1>
+      <div id="acciones"></div>
+    </header>
+    <section id="vista" aria-live="polite"></section>
+  </main>
 
-  <table>
-    <thead>
-      <tr>
-        <th>Nombre</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Acciones</th>
-      </tr>
-    </thead>
-    <tbody id="tabla"></tbody>
-  </table>
+  <dialog id="modal">
+    <form id="form" autocomplete="off">
+      <h2 id="fTitulo"></h2>
+      <div id="campos" class="campos"></div>
+      <p id="fErr" class="error" role="alert"></p>
+      <div class="pie">
+        <button type="button" class="sec" id="cancelar">Cancelar</button>
+        <button type="submit" class="prim">Guardar</button>
+      </div>
+    </form>
+  </dialog>
 
-<script>
-const API = "/api/productos";
-let lista = [];
-
-async function cargarProductos() {
-    const respuesta = await fetch(API);
-    lista = await respuesta.json();
-
-    document.getElementById("tabla").innerHTML = lista.map(p => `
-        <tr>
-            <td>${p.nombre}</td>
-            <td>${p.categoria}</td>
-            <td>${p.precio}</td>
-            <td>${p.stock}</td>
-            <td>
-                <button onclick="editar('${p._id}')">Editar</button>
-                <button onclick="eliminar('${p._id}')">Eliminar</button>
-            </td>
-        </tr>`).join("");
-}
-
-document.getElementById("formulario")
-.addEventListener("submit", async e => {
-    e.preventDefault();
-
-    const id = document.getElementById("id").value;
-
-    const datos = {
-        nombre: document.getElementById("nombre").value.trim(),
-        categoria: document.getElementById("categoria").value.trim(),
-        precio: Number(document.getElementById("precio").value),
-        stock: Number(document.getElementById("stock").value)
-    };
-
-    const respuesta = await fetch(
-        id ? `${API}/${id}` : API,
-        {
-            method: id ? "PUT" : "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(datos)
-        }
-    );
-
-    if (!respuesta.ok) {
-        alert("No se pudo guardar el producto");
-        return;
-    }
-
-    limpiar();
-    cargarProductos();
-});
-
-function editar(id) {
-    const p = lista.find(x => x._id === id);
-
-    document.getElementById("id").value = p._id;
-    document.getElementById("nombre").value = p.nombre;
-    document.getElementById("categoria").value = p.categoria;
-    document.getElementById("precio").value = p.precio;
-    document.getElementById("stock").value = p.stock;
-
-    document.getElementById("tituloFormulario").textContent =
-        "Actualizar producto";
-}
-
-async function eliminar(id) {
-    if (!confirm("¿Desea eliminar este producto?")) return;
-
-    const respuesta = await fetch(`${API}/${id}`, {
-        method: "DELETE"
-    });
-
-    if (!respuesta.ok) {
-        alert("No se pudo eliminar");
-        return;
-    }
-
-    cargarProductos();
-}
-
-function limpiar() {
-    document.getElementById("formulario").reset();
-    document.getElementById("id").value = "";
-    document.getElementById("tituloFormulario").textContent =
-        "Registrar producto";
-}
-
-cargarProductos();
-</script>
+  <div id="toasts" aria-live="polite"></div>
 </body>
 </html>
