@@ -11,7 +11,7 @@ const oid = (valor) => {
 
 function limpiar(body, campos) {
     const datos = {};
-    for (const [k, tipo] of object.entries(campos)) {
+    for (const [k, tipo] of Object.entries(campos)) {
         let v = body[k];
         if (v === undefined || v === null || v === "") continue;
 
