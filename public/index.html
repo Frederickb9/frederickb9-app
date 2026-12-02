@@ -13,10 +13,13 @@
 </head>
 <body>
   <aside id="lateral">
-    <div class="marca">
-      <span class="logo">RX</span>
-      <div><strong>RapidExpress</strong><small>Frederick Adrian Benavidez Flores</small></div>
-    </div>
+    <a href="#inicio" class="marca" aria-label="RapidExpress, ir al resumen">
+      <img src="logo.webp" alt="" width="470" height="241" decoding="async">
+      <span>
+        <strong><i>Rapid</i><em>Express</em></strong>
+        <small>Servicio de entrega</small>
+      </span>
+    </a>
     <nav id="menu" aria-label="Secciones">
       <a href="#inicio" data-v="inicio">Resumen</a>
       <a href="#clientes" data-v="clientes">Clientes <b id="b-clientes"></b></a>
@@ -24,7 +27,10 @@
       <a href="#envios" data-v="envios">Envíos <b id="b-envios"></b></a>
       <a href="#busquedas" data-v="busquedas">Búsquedas</a>
     </nav>
-    <button id="tema" type="button"></button>
+    <div class="pie-lat">
+      <p class="autor">Frederick Adrian Benavidez Flores</p>
+      <button id="tema" type="button"></button>
+    </div>
   </aside>
 
   <main>
@@ -32,6 +38,19 @@
       <h1 id="titulo">Resumen</h1>
       <div id="acciones"></div>
     </header>
+
+    <section id="portada" aria-label="Presentación">
+      <img src="logo.webp" alt="" width="470" height="241" fetchpriority="high" decoding="async">
+      <div class="portada-txt">
+        <h2>Panel de operaciones</h2>
+        <p>Administre clientes, repartidores y envíos, y consulte las búsquedas clave en un solo lugar.</p>
+        <div class="portada-acc">
+          <a class="prim" href="#envios">Ir a envíos</a>
+          <a class="sec" href="#busquedas">Ver búsquedas</a>
+        </div>
+      </div>
+    </section>
+
     <section id="vista" aria-live="polite"></section>
   </main>
 
