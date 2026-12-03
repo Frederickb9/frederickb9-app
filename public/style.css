@@ -12,7 +12,7 @@
   color-scheme: light;
 }
 
-body { font: 15px/1.5 system-ui, -apple-system, sans-serif; background: var(--fondo); color: var(--tinta); display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+body { font: 15px/1.5 system-ui, -apple-system, sans-serif; background: var(--fondo); color: var(--tinta); display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
 a { color: inherit; text-decoration: none; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -192,7 +192,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--ruta) 5%, transparent); }
 .filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: .6rem; margin-bottom: .8rem; }
 label { display: flex; flex-direction: column; gap: .25rem; font-size: .75rem; color: var(--suave); }
 .panel .tabla-wrap { max-height: 240px; }
-.panel td:first-child { white-space: nowrap; }
+td:first-child { white-space: nowrap; }
 .resumen { margin-top: .5rem; }
 .carga .tabla-wrap { opacity: .55; transition: opacity .2s; }
 
@@ -281,21 +281,148 @@ dialog:has(#rt-chips) { width: min(680px, 94vw); }
 .rt-sug b, .rt-est b { color: var(--ruta); }
 .aviso-t { color: var(--aviso); font-weight: 600; flex-basis: 100%; }
 .ok-t { color: var(--ok); font-weight: 600; }
-@media (max-width: 600px) { .rt-datos { grid-template-columns: repeat(2, 1fr); } }
 
+/* =====================================================================
+   RESPONSIVO
+   Breakpoints (de mayor a menor):
+     ≥ 1440px  escritorio grande   más aire y columnas
+     ≤ 1200px  laptop              barra lateral más angosta
+     ≤ 1024px  tablet horizontal   paneles en una columna
+     ≤  900px  tablet vertical     menú superior en pestañas
+     ≤  640px  móvil               tablas → tarjetas, formulario a pantalla completa
+     ≤  380px  móvil pequeño       KPIs en una columna
+   Además: (hover: none) para pantallas táctiles.
+   ===================================================================== */
+
+/* Escritorio grande */
+@media (min-width: 1440px) {
+  body { grid-template-columns: 240px minmax(0, 1fr); }
+  #vista { padding: 2rem 2.5rem; }
+  .barra { padding: 1.1rem 2.5rem; }
+  .rt-grid { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }
+}
+
+/* Laptop */
+@media (max-width: 1200px) {
+  body { grid-template-columns: 200px minmax(0, 1fr); }
+  .marca { padding: 0 1rem 1rem; }
+  #menu { padding: 0 .5rem; }
+  #vista { padding: 1.25rem; }
+  .barra { padding: .9rem 1.25rem; }
+}
+
+/* Tablet horizontal */
+@media (max-width: 1024px) {
+  .dos { grid-template-columns: 1fr; }
+  .grid-bus { grid-template-columns: 1fr; }
+  .kpi b { font-size: 1.7rem; }
+}
+
+/* Tablet vertical: la barra lateral pasa a ser una cabecera con pestañas */
 @media (max-width: 900px) {
-  body { grid-template-columns: 1fr; }
-  #lateral { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: .75rem 1rem; gap: .75rem; border-right: 0; border-bottom: 1px solid var(--borde); }
+  body { grid-template-columns: minmax(0, 1fr); }
+  #lateral { position: sticky; top: 0; z-index: 20; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: .6rem 1rem 0; gap: .5rem 1rem; border-right: 0; border-bottom: 1px solid var(--borde); }
+  .marca { padding: 0; margin: 0; border: 0; }
+  .marca img { height: 28px; }
   .marca small { display: none; }
-  #menu { flex-direction: row; order: 3; width: 100%; overflow-x: auto; padding: 0; }
-  #menu a { white-space: nowrap; gap: .4rem; border-left: none; border-bottom: 3px solid transparent; border-radius: 0; padding: .5rem .75rem; }
-  #menu a.activo { border-bottom-color: var(--ruta); background: transparent; }
-  .pie-lat { margin: 0 0 0 auto; }
+  .pie-lat { margin: 0 0 0 auto; padding: 0; border: 0; }
+  .pie-lat #tema { width: auto !important; margin: 0 !important; }
   .autor { display: none; }
-  .dos, .campos { grid-template-columns: 1fr; }
+  #menu { flex-direction: row; order: 3; width: calc(100% + 2rem); margin: 0 -1rem; padding: 0 .5rem; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+  #menu::-webkit-scrollbar { display: none; }
+  #menu a { white-space: nowrap; gap: .4rem; border-left: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: .55rem .8rem; scroll-snap-align: start; }
+  #menu a.activo { border-bottom-color: var(--ruta); background: transparent; }
+  .barra { position: static; }
+  .campos { grid-template-columns: 1fr; }
   #portada { grid-template-columns: 1fr; }
   #portada img { height: 56px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Móvil */
+@media (max-width: 640px) {
+  body { font-size: 14px; }
+  #vista { padding: 1rem .85rem; }
+  .barra { padding: .75rem .85rem; gap: .6rem; }
+  h1 { font-size: 1.15rem; }
+  .barra .prim { padding: .45rem .8rem; }
+  .panel { padding: .9rem; }
+  #portada { padding: 1.1rem; gap: .8rem; }
+  .portada-acc > * { flex: 1 1 auto; text-align: center; }
+  .kpis { gap: .6rem; }
+  .kpi { padding: .8rem .85rem; }
+  .kpi b { font-size: 1.45rem; }
+  .kpi span { font-size: .66rem; }
+
+  /* Barra de herramientas: búsqueda a todo el ancho */
+  .herramientas { gap: .5rem; }
+  #q, #rt-f-depto { flex: 1 1 100%; max-width: none; width: 100%; }
+  .herramientas .suave { margin-right: auto; }
+
+  /* 16px en campos evita el zoom automático de iOS al enfocar */
+  input, select { font-size: 16px; }
+
+  /* Tablas → tarjetas apiladas con la etiqueta de cada columna */
+  .tabla-wrap { overflow: visible; max-height: none; background: transparent; border: 0; border-radius: 0; }
+  .tabla-wrap table, .tabla-wrap tbody, .tabla-wrap tr, .tabla-wrap td { display: block; width: 100%; }
+  .tabla-wrap thead { display: none; }
+  .tabla-wrap tbody tr { background: var(--panel); border: 1px solid var(--borde); border-radius: var(--r); padding: .55rem .85rem; margin-bottom: .65rem; }
+  .tabla-wrap td { display: grid; grid-template-columns: minmax(6.5rem, 38%) minmax(0, 1fr); gap: .6rem; align-items: center; padding: .32rem 0; border: 0; white-space: normal !important; overflow-wrap: anywhere; }
+  .tabla-wrap td::before { content: attr(data-label); font-size: .66rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); }
+  .tabla-wrap td.acc { display: flex; justify-content: flex-end; gap: .4rem; margin-top: .35rem; padding-top: .55rem; border-top: 1px solid var(--borde); }
+  .tabla-wrap td.acc::before, .tabla-wrap td.vacio::before { content: none; }
+  .tabla-wrap td.vacio { display: block; text-align: center; }
+  .tabla-wrap tbody tr:hover { background: var(--panel); }
+  /* Dentro de los paneles de búsqueda: tarjetas sobre el fondo y con scroll propio */
+  .panel .tabla-wrap { max-height: 420px; overflow-y: auto; }
+  .panel .tabla-wrap tbody tr { background: var(--fondo); }
+  .filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prog-line { width: 14px; }
+
+  /* Formulario como hoja inferior a pantalla completa */
+  dialog, dialog:has(#rt-chips) { width: 100vw; max-width: 100vw; max-height: 94dvh; margin: auto 0 0; border-radius: 16px 16px 0 0; border-bottom: 0; }
+  dialog[open] { animation: hoja .25s cubic-bezier(.2, .9, .3, 1); }
+  #form { padding: 1.1rem 1rem 0; }
+  .pie { position: sticky; bottom: 0; background: var(--panel); padding: .75rem 0 calc(.75rem + env(safe-area-inset-bottom)); margin: 0 -1rem; padding-inline: 1rem; border-top: 1px solid var(--borde); }
+  .pie button { flex: 1; }
+
+  /* Rutas */
+  .rt-deptos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
+  .rt-depto { padding: .5rem .6rem; font-size: .76rem; }
+  .rt-mapa .cab .suave { display: none; }
+  .rt-grid { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .rt-datos { grid-template-columns: repeat(2, 1fr); }
+  .rt-card footer { justify-content: space-between; }
+  .rt-menu { margin-left: 0; }
+
+  /* Avisos a todo el ancho, encima de la zona del pulgar */
+  #toasts { left: .75rem; right: .75rem; bottom: calc(.75rem + env(safe-area-inset-bottom)); }
+  .toast { justify-content: space-between; }
+}
+
+/* Tablet: celdas en una línea; la tabla se desplaza horizontalmente dentro de su contenedor */
+@media (min-width: 641px) and (max-width: 1100px) {
+  .tabla-wrap td { white-space: nowrap; }
+}
+
+/* Móvil pequeño */
+@media (max-width: 380px) {
+  .kpis { grid-template-columns: minmax(0, 1fr); }
+  .filtros { grid-template-columns: minmax(0, 1fr); }
+  .rt-deptos { grid-template-columns: minmax(0, 1fr); }
+  .barra .prim kbd { display: none; }
+}
+
+/* Pantallas táctiles: sin hover ni teclado físico */
+@media (hover: none) {
+  .rt-menu { opacity: 1; }
+  kbd, .atajos { display: none; }
+  .ic { padding: .45rem .65rem; }
+  .kpi:hover, .rt-depto:hover { transform: none; }
+}
+
+@keyframes hoja { from { transform: translateY(100%); } }
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

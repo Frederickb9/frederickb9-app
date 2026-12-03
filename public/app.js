@@ -321,7 +321,7 @@ function filas() {
     l.sort((a, b) => { const A = val(c, a), B = val(c, b); return (A > B ? 1 : A < B ? -1 : 0) * orden.d; });
   }
   visibles = l;
-  $("#cuerpo").innerHTML = l.map((x, i) => `<tr data-id="${esc(x._id)}" style="--i:${Math.min(i, 12)}">${e.campos.map((c) => `<td>${celda(c, x)}</td>`).join("")}<td class="acc"><button class="ic" data-a="editar">Editar</button><button class="ic mal" data-a="eliminar">Eliminar</button></td></tr>`).join("")
+  $("#cuerpo").innerHTML = l.map((x, i) => `<tr data-id="${esc(x._id)}" style="--i:${Math.min(i, 12)}">${e.campos.map((c) => `<td data-label="${esc(c.e)}">${celda(c, x)}</td>`).join("")}<td class="acc"><button class="ic" data-a="editar">Editar</button><button class="ic mal" data-a="eliminar">Eliminar</button></td></tr>`).join("")
     || `<tr><td class="vacio" colspan="${e.campos.length + 1}">${q ? "Nada coincide con la búsqueda" : "Aún no hay registros. Presione N para crear el primero."}</td></tr>`;
   $("#cuenta").textContent = `${l.length} de ${todos.length}`;
   document.querySelectorAll("th[data-k]").forEach((th) => { th.dataset.o = th.dataset.k === orden.k ? (orden.d > 0 ? "asc" : "desc") : ""; });
@@ -745,7 +745,7 @@ async function correr(p) {
     const d = await api(`/api/busquedas/${b.url}?${prm}`);
     if (n !== p._n) return;
     p._d = d;
-    $("tbody", p).innerHTML = d.map((x) => `<tr>${b.cols.map(([k]) => `<td>${cb(k, x[k])}</td>`).join("")}</tr>`).join("")
+    $("tbody", p).innerHTML = d.map((x) => `<tr>${b.cols.map(([k, l]) => `<td data-label="${esc(l)}">${cb(k, x[k])}</td>`).join("")}</tr>`).join("")
       || `<tr><td class="vacio" colspan="${b.cols.length}">Sin resultados con estos filtros</td></tr>`;
     $(".resumen", p).textContent = `${d.length} resultado${d.length === 1 ? "" : "s"}`;
   } catch (err) {
