@@ -102,6 +102,10 @@ async function api(url, o) {
   return d;
 }
 
+// Acciones diferidas (p. ej. borrados con "Deshacer") que deben ejecutarse aunque se cierre la página
+const pendientes = new Set();
+addEventListener("pagehide", () => { for (const cerrar of [...pendientes]) cerrar(false); });
+
 function toast(msg, op = {}) {
   const t = document.createElement("div");
   t.className = "toast";
@@ -111,12 +115,14 @@ function toast(msg, op = {}) {
   const cerrar = (undo) => {
     if (hecho) return;
     hecho = true;
+    pendientes.delete(cerrar);
     clearTimeout(id);
     t.classList.add("sale");
     setTimeout(() => t.remove(), 250);
     if (undo) op.deshacer(); else if (op.expira) op.expira();
   };
   const id = setTimeout(() => cerrar(false), op.deshacer ? 5000 : 2500);
+  if (op.expira) pendientes.add(cerrar);
   $("button", t)?.addEventListener("click", () => cerrar(true));
 }
 
@@ -228,7 +234,7 @@ function refrescar() {
 function contar(el) {
   const fin = Number(el.dataset.n), m = el.dataset.m;
   const f = (v) => m ? money(v) : Math.round(v).toLocaleString("es-SV");
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = f(fin); return; }
+  if (document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = f(fin); return; }
   const t0 = performance.now();
   const paso = (t) => {
     const k = Math.min(1, (t - t0) / 700);
@@ -405,7 +411,7 @@ function eliminar(clave, id) {
   refrescar();
   toast(`Se eliminó ${art(ENT[clave])}`, {
     deshacer: () => { l.splice(i, 0, x); refrescar(); },
-    expira: () => api(`/api/${clave}/${id}`, { method: "DELETE" }).catch((e) => { l.splice(i, 0, x); refrescar(); toast(e.message); })
+    expira: () => api(`/api/${clave}/${id}`, { method: "DELETE", keepalive: true }).catch((e) => { l.splice(i, 0, x); refrescar(); toast(e.message); })
   });
 }
 
