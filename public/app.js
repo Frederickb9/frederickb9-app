@@ -1,62 +1,58 @@
 "use strict";
 
-const ESTADOS = ["Pendiente", "En ruta", "Entregado"];
+const ESTADOS = ["pendiente", "en ruta", "entregado", "devuelto"];
+const CICLO = ["pendiente", "en ruta", "entregado"];
 const VISTAS = ["inicio", "clientes", "repartidores", "envios", "busquedas"];
 
 const ENT = {
   clientes: { s: "cliente", p: "Clientes", campos: [
     { n: "nombre", e: "Nombre", t: "text" },
-    { n: "telefono", e: "Teléfono", t: "tel", o: 1 },
     { n: "correo", e: "Correo", t: "email", o: 1 },
-    { n: "departamento", e: "Departamento", t: "text", o: 1 },
-    { n: "direccion", e: "Dirección", t: "text", o: 1 }
+    { n: "telefono", e: "Teléfono", t: "tel", o: 1 },
+    { n: "direccion", e: "Dirección", t: "obj", def: ["calle", "municipio", "departamento"], o: 1 }
   ] },
   repartidores: { s: "repartidor", p: "Repartidores", campos: [
     { n: "nombre", e: "Nombre", t: "text" },
     { n: "telefono", e: "Teléfono", t: "tel", o: 1 },
+    { n: "vehiculo", e: "Vehículo", t: "text", o: 1 },
     { n: "zona", e: "Zona", t: "text", o: 1 },
-    { n: "disponible", e: "Disponible", t: "checkbox" }
+    { n: "estado", e: "Estado", t: "select", op: ["activo", "inactivo"] }
   ] },
   envios: { s: "envío", p: "Envíos", campos: [
-    { n: "clienteId", e: "Cliente", t: "ref", ref: "clientes" },
-    { n: "repartidorId", e: "Repartidor", t: "ref", ref: "repartidores", o: 1 },
-    { n: "departamento", e: "Departamento", t: "text", o: 1 },
-    { n: "descripcion", e: "Descripción", t: "text", o: 1 },
+    { n: "codigo_rastreo", e: "Código", t: "text", o: 1 },
+    { n: "cliente_id", e: "Cliente", t: "ref", ref: "clientes" },
+    { n: "repartidor_id", e: "Repartidor", t: "ref", ref: "repartidores", o: 1 },
+    { n: "ruta_id", e: "Ruta", t: "ref", ref: "rutas", o: 1 },
+    { n: "destino", e: "Destino", t: "obj", def: ["municipio", "departamento"], o: 1 },
     { n: "estado", e: "Estado", t: "select", op: ESTADOS },
     { n: "costo", e: "Costo", t: "number" },
-    { n: "fecha", e: "Fecha", t: "date", o: 1 }
+    { n: "peso_kg", e: "Peso (kg)", t: "number", o: 1 },
+    { n: "fecha_envio", e: "Fecha de envío", t: "date", o: 1, hoy: 1 },
+    { n: "fecha_entrega", e: "Fecha de entrega", t: "date", o: 1 }
   ] }
 };
 
 const BUS = [
   { titulo: "Envíos pendientes o en ruta", url: "envios",
     filtros: [
-      { n: "estado", e: "Estado", t: "select", op: [["", "Pendiente y en ruta"], "Pendiente", "En ruta"] },
+      { n: "estado", e: "Estado", t: "select", op: [["", "Pendiente y en ruta"], "pendiente", "en ruta"] },
       { n: "departamento", e: "Departamento", t: "text" },
       { n: "costoMin", e: "Costo mínimo", t: "number" },
       { n: "costoMax", e: "Costo máximo", t: "number" }
     ],
-    cols: [["descripcion", "Descripción"], ["departamento", "Departamento"], ["estado", "Estado"], ["costo", "Costo"]] },
+    cols: [["codigo_rastreo", "Código"], ["destino", "Destino"], ["estado", "Estado"], ["costo", "Costo"], ["fecha_envio", "Fecha de envío"]] },
   { titulo: "Repartidores disponibles por zona", url: "repartidores-disponibles",
     filtros: [
-      { n: "disponible", e: "Disponibilidad", t: "select", op: [["true", "Disponibles"], ["false", "No disponibles"]] },
-      { n: "zona", e: "Zona", t: "text" }
+      { n: "disponible", e: "Disponibilidad", t: "select", op: [["true", "Activos"], ["false", "No activos"]] },
+      { n: "zona", e: "Zona (departamento o municipio)", t: "text" }
     ],
-    cols: [["nombre", "Nombre"], ["telefono", "Teléfono"], ["zona", "Zona"], ["disponible", "Disponible"]] },
-  { titulo: "Pagos que requieren revisión", url: "pagos-revision",
-    filtros: [
-      { n: "estado", e: "Estado", t: "text" },
-      { n: "montoMin", e: "Monto mínimo", t: "number" },
-      { n: "montoMax", e: "Monto máximo", t: "number" },
-      { n: "metodoPago", e: "Método de pago", t: "text" }
-    ],
-    cols: [["monto", "Monto"], ["metodoPago", "Método de pago"], ["estado", "Estado"]] },
+    cols: [["nombre", "Nombre"], ["vehiculo", "Vehículo"], ["estado", "Estado"], ["zona", "Zona"]] },
   { titulo: "Clientes con más envíos", url: "clientes-top",
     filtros: [{ n: "minEnvios", e: "Mínimo de envíos", t: "number" }],
     cols: [["nombre", "Cliente"], ["departamento", "Departamento"], ["totalEnvios", "Envíos"], ["costoAcumulado", "Costo acumulado"]] },
   { titulo: "Repartidores con alto volumen de entregas", url: "repartidores-top",
     filtros: [{ n: "minEntregados", e: "Mínimo de entregados", t: "number" }],
-    cols: [["nombre", "Repartidor"], ["zona", "Zona"], ["entregados", "Entregados"]] }
+    cols: [["nombre", "Repartidor"], ["vehiculo", "Vehículo"], ["zona", "Zona"], ["entregados", "Entregados"]] }
 ];
 
 /* ---------- Utilidades ---------- */
@@ -95,16 +91,25 @@ function toast(msg, op = {}) {
 }
 
 /* ---------- Datos ---------- */
-const cache = { clientes: [], repartidores: [], envios: [] };
+const cache = { clientes: [], repartidores: [], envios: [], rutas: [] };
 let listo = false, vista = "inicio", filtro = "", orden = { k: null, d: 1 }, visibles = [];
 
 const nombreRef = (r, id) => (cache[r].find((x) => x._id === id) || {}).nombre || id || "";
-const txt = (c, v) => c.t === "ref" ? nombreRef(c.ref, v) : c.t === "checkbox" ? (si(v) ? "Sí" : "No") : c.t === "date" ? String(v ?? "").slice(0, 10) : String(v ?? "");
+const plano = (v) => Array.isArray(v) ? v.join(", ")
+  : v && typeof v === "object" ? Object.values(v).filter((x) => x !== "" && x != null).join(", ") : String(v ?? "");
+const txt = (c, v) => c.t === "ref" ? nombreRef(c.ref, v) : c.t === "date" ? String(v ?? "").slice(0, 10) : plano(v);
 const val = (c, x) => c.t === "number" ? Number(x[c.n]) || 0 : txt(c, x[c.n]).toLowerCase();
 
-function campoHTML(c, requerido) {
-  if (c.t === "checkbox") return `<label class="check"><input type="checkbox" name="${c.n}"> ${c.e}</label>`;
+const claves = (c, ent) => {
+  const m = cache[ent].find((x) => x[c.n] && typeof x[c.n] === "object");
+  return m ? Object.keys(m[c.n]) : c.def;
+};
+
+function campoHTML(c, requerido, ent) {
   const req = requerido ? "required" : "";
+  if (c.t === "obj") {
+    return claves(c, ent).map((k) => `<label>${c.e}: ${esc(k)}<input type="text" name="${c.n}.${esc(k)}"></label>`).join("");
+  }
   let ctrl;
   if (c.t === "ref") {
     ctrl = `<select name="${c.n}" ${req}><option value="">Seleccione</option>${cache[c.ref].map((x) => `<option value="${esc(x._id)}">${esc(x.nombre)}</option>`).join("")}</select>`;
@@ -116,17 +121,40 @@ function campoHTML(c, requerido) {
   return `<label>${c.e}${ctrl}</label>`;
 }
 
+function barraProgreso(estado) {
+  const e = String(estado || "").toLowerCase();
+  if (e === "devuelto") {
+    return `<div class="prog-wrap devuelto"><span class="prog-tag">↩ Devuelto</span></div>`;
+  }
+  const pasos = ["pendiente", "en ruta", "entregado"];
+  const idx = pasos.indexOf(e);
+  return `<div class="prog-wrap" data-a="ciclo" title="Clic para avanzar estado">${
+    pasos.map((p, i) => {
+      const cls = i < idx ? "done" : i === idx ? "current" : "";
+      return `${i > 0 ? `<div class="prog-line${i <= idx ? " done" : ""}"></div>` : ""}` +
+        `<div class="prog-step"><div class="prog-dot ${cls}"></div><div class="prog-label ${cls}">${p}</div></div>`;
+    }).join("")
+  }</div>`;
+}
+
 function celda(c, x) {
   const v = x[c.n];
-  if (c.n === "estado") return `<button class="pill ${slug(v)}" data-a="ciclo" title="Clic para avanzar el estado">${esc(v)}</button>`;
-  if (c.t === "checkbox") return `<button class="sw" role="switch" aria-checked="${si(v)}" data-a="sw" title="Cambiar disponibilidad"></button>`;
+  if (c.n === "estado") {
+    if (vista === "envios") return barraProgreso(v);
+    return `<button class="pill ${slug(v)}" data-a="sw" title="Clic para cambiar el estado">${esc(v)}</button>`;
+  }
+  if (c.n === "zona") {
+    return v
+      ? `<span class="zona-badge" data-a="zona-edit" data-id="${esc(x._id)}">${esc(v)}</span>`
+      : `<span class="zona-vacia" data-a="zona-edit" data-id="${esc(x._id)}">+ Asignar zona</span>`;
+  }
   if (c.n === "costo") return money(v);
   return esc(txt(c, v));
 }
 
-const cb = (k, v) => typeof v === "boolean" ? (v ? "Sí" : "No")
-  : /^(costo|monto|costoAcumulado)$/.test(k) ? money(v)
-  : k === "estado" ? `<span class="pill ${slug(v)}">${esc(v)}</span>` : esc(v);
+const cb = (k, v) => /^(costo|monto|costoAcumulado)$/.test(k) ? money(v)
+  : k === "estado" ? `<span class="pill ${slug(v)}">${esc(v)}</span>`
+  : /^fecha/.test(k) ? esc(String(v ?? "").slice(0, 10)) : esc(plano(v));
 
 /* ---------- Navegación ---------- */
 function ir() {
@@ -173,29 +201,57 @@ function contar(el) {
 
 function vistaInicio() {
   const { clientes: c, repartidores: r, envios: v } = cache;
-  const disp = r.filter((x) => si(x.disponible)).length;
-  const ingresos = v.reduce((s, x) => s + (Number(x.costo) || 0), 0);
-  const por = ESTADOS.map((s) => [s, v.filter((x) => String(x.estado).toLowerCase() === s.toLowerCase()).length]);
-  const max = Math.max(1, ...por.map((p) => p[1]));
-  const kpi = (t, n, sub, href, m) => `<a class="kpi" href="${href}"><span>${t}</span><b data-n="${n}" ${m ? 'data-m="1"' : ""}>0</b><small>${sub}</small></a>`;
+  const disp = r.filter((x) => /^activo$/i.test(x.estado)).length;
+
+  const ahora = Date.now();
+  const alertas = v
+    .filter((x) => /^pendiente$/i.test(x.estado) && !isNaN(new Date(x.fecha_envio)) && (ahora - new Date(x.fecha_envio).getTime()) > 3 * 86400000)
+    .sort((a, b) => new Date(a.fecha_envio) - new Date(b.fecha_envio))
+    .slice(0, 5);
+
+  const repMap = {};
+  v.filter((x) => /^entregado$/i.test(x.estado)).forEach((x) => { if (x.repartidor_id) repMap[x.repartidor_id] = (repMap[x.repartidor_id] || 0) + 1; });
+  const topRep = Object.entries(repMap).sort((a, b) => b[1] - a[1]).slice(0, 3)
+    .map(([id, n]) => ({ ...(cache.repartidores.find((x) => x._id === id) || {}), entregas: n }));
+
+  const iniciales = (n) => String(n || "?").split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase();
+  const kpi = (t, n, sub, href, m, alerta) =>
+    `<a class="kpi${alerta ? " kpi-alerta" : ""}" href="${href}"><span>${t}</span><b data-n="${n}" ${m ? 'data-m="1"' : ""}>0</b><small>${sub}</small></a>`;
+
   $("#vista").innerHTML = `
     <div class="kpis">
       ${kpi("Clientes", c.length, "Registrados", "#clientes")}
-      ${kpi("Repartidores", r.length, `${disp} disponibles`, "#repartidores")}
-      ${kpi("Envíos", v.length, `${por[0][1]} pendientes`, "#envios")}
-      ${kpi("Ingresos por envíos", ingresos, "Suma de costos", "#envios", 1)}
+      ${kpi("Repartidores", r.length, `${disp} activos`, "#repartidores")}
+      ${kpi("Envíos", v.length, `${v.filter((x) => /^pendiente$/i.test(x.estado)).length} pendientes`, "#envios")}
+      ${kpi("Atención requerida", alertas.length, "Envíos +3 días pendiente", "#envios", false, alertas.length > 0)}
     </div>
     <div class="dos">
-      <section class="panel"><h2>Envíos por estado</h2>
-        ${por.map(([s, n]) => `<div class="fila-b"><span>${s}</span><div class="pista"><div class="relleno ${slug(s)}" data-w="${n / max}"></div></div><b>${n}</b></div>`).join("")}
+      <section class="panel">
+        <h2>⚠ Envíos pendientes hace más de 3 días</h2>
+        ${alertas.length
+          ? alertas.map((x) => {
+              const dias = Math.floor((ahora - new Date(x.fecha_envio).getTime()) / 86400000);
+              return `<div class="alerta-item"><div class="alerta-dot"></div><div class="alerta-txt"><strong>${esc(x.codigo_rastreo || x._id)}</strong> — ${esc(nombreRef("clientes", x.cliente_id))}</div><span class="alerta-dias">${dias}d</span></div>`;
+            }).join("")
+          : '<p class="suave" style="padding:.5rem 0">Sin alertas activas ✓</p>'}
       </section>
-      <section class="panel"><h2>Últimos envíos</h2>
-        <ul class="lista">${v.slice(0, 6).map((x) => `<li><span>${esc(x.descripcion || nombreRef("clientes", x.clienteId))}</span><span class="pill ${slug(x.estado)}">${esc(x.estado)}</span><b>${money(x.costo)}</b></li>`).join("") || '<li class="suave">Aún no hay envíos</li>'}</ul>
+      <section class="panel">
+        <h2>🏆 Top repartidores</h2>
+        ${topRep.length
+          ? topRep.map((rep) => `
+            <div class="rep-item">
+              <div class="rep-avatar">${esc(iniciales(rep.nombre))}</div>
+              <div class="rep-info">
+                <strong>${esc(rep.nombre || "(sin nombre)")}</strong>
+                <span>${esc([rep.vehiculo, rep.zona].filter(Boolean).join(" · ") || "—")}</span>
+              </div>
+              <div class="rep-count">${rep.entregas}</div>
+            </div>`).join("")
+          : '<p class="suave" style="padding:.5rem 0">Sin entregas registradas</p>'}
       </section>
     </div>
     <p class="atajos"><span><kbd>N</kbd> nuevo registro</span><span><kbd>/</kbd> buscar</span><span><kbd>1</kbd> a <kbd>5</kbd> cambiar de sección</span><span><kbd>Esc</kbd> cerrar formulario</span></p>`;
   document.querySelectorAll("[data-n]").forEach(contar);
-  setTimeout(() => document.querySelectorAll(".relleno").forEach((el) => el.style.setProperty("--w", el.dataset.w)), 40);
 }
 
 /* ---------- CRUD ---------- */
@@ -234,12 +290,21 @@ function abrirForm(clave, id) {
   f.dataset.k = clave;
   f.dataset.id = id || "";
   $("#fTitulo").textContent = `${x ? "Editar" : "Nuevo"} ${e.s}`;
-  $("#campos").innerHTML = e.campos.map((c) => campoHTML(c, !c.o)).join("");
+  $("#campos").innerHTML = e.campos.map((c) => campoHTML(c, !c.o, clave)).join("");
   $("#fErr").textContent = "";
   for (const c of e.campos) {
+    if (c.t === "obj") {
+      for (const k of claves(c, clave)) f.elements[`${c.n}.${k}`].value = x?.[c.n]?.[k] ?? "";
+      continue;
+    }
     const el = f.elements[c.n];
-    if (x) { if (c.t === "checkbox") el.checked = si(x[c.n]); else el.value = c.t === "date" ? String(x[c.n] ?? "").slice(0, 10) : (x[c.n] ?? ""); }
-    else if (c.t === "date") el.value = new Date().toISOString().slice(0, 10);
+    if (x) {
+      const v = c.t === "date" ? String(x[c.n] ?? "").slice(0, 10) : (x[c.n] ?? "");
+      if (c.t === "select" && v && ![...el.options].some((o) => o.value === v)) el.add(new Option(v, v));
+      el.value = v;
+    } else if (c.hoy) {
+      el.value = new Date().toISOString().slice(0, 10);
+    }
   }
   $("#modal").showModal();
 }
@@ -248,8 +313,12 @@ async function enviar(ev) {
   ev.preventDefault();
   const f = ev.currentTarget, k = f.dataset.k, id = f.dataset.id, e = ENT[k], d = {};
   for (const c of e.campos) {
+    if (c.t === "obj") {
+      d[c.n] = Object.fromEntries(claves(c, k).map((s) => [s, f.elements[`${c.n}.${s}`].value.trim()]));
+      continue;
+    }
     const el = f.elements[c.n];
-    d[c.n] = c.t === "checkbox" ? el.checked : c.t === "number" ? (el.value === "" ? "" : Number(el.value)) : el.value.trim();
+    d[c.n] = c.t === "number" ? (el.value === "" ? "" : Number(el.value)) : el.value.trim();
   }
   try {
     if (id) {
@@ -349,10 +418,32 @@ document.addEventListener("click", (ev) => {
   else if (a === "reintentar") cargar();
   else if (a === "ciclo") {
     const x = cache.envios.find((i) => i._id === id);
-    const i = ESTADOS.findIndex((s) => s.toLowerCase() === String(x.estado).toLowerCase());
-    patch("envios", id, { estado: ESTADOS[(i + 1) % ESTADOS.length] });
+    const i = CICLO.findIndex((s) => s.toLowerCase() === String(x.estado).toLowerCase());
+    patch("envios", id, { estado: CICLO[(i + 1) % CICLO.length] });
+  } else if (a === "zona-edit") {
+    const eid = b.dataset.id;
+    const xr = cache.repartidores.find((i) => i._id === eid);
+    const td = b.closest("td");
+    const prevHTML = td.innerHTML;
+    let cancelado = false;
+    td.innerHTML = `<div class="zona-edit-wrap"><input class="zona-input" type="text" value="${esc(xr?.zona || "")}" placeholder="Zona" maxlength="60"><button class="zona-cancel ic">✕</button></div>`;
+    const inp = td.querySelector(".zona-input");
+    inp.focus(); inp.select();
+    const guardar = async () => {
+      const val = inp.value.trim();
+      td.innerHTML = prevHTML;
+      await patch("repartidores", eid, { zona: val });
+      filas();
+    };
+    inp.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") { ev.preventDefault(); guardar(); }
+      if (ev.key === "Escape") { cancelado = true; td.innerHTML = prevHTML; }
+    });
+    inp.addEventListener("blur", () => { if (!cancelado) setTimeout(guardar, 150); });
+    td.querySelector(".zona-cancel").addEventListener("mousedown", () => { cancelado = true; });
+    td.querySelector(".zona-cancel").addEventListener("click", () => { td.innerHTML = prevHTML; });
   } else if (a === "sw") {
-    patch("repartidores", id, { disponible: !si(cache.repartidores.find((i) => i._id === id).disponible) });
+    patch("repartidores", id, { estado: /^activo$/i.test(cache.repartidores.find((i) => i._id === id).estado) ? "inactivo" : "activo" });
   }
 });
 
@@ -382,21 +473,12 @@ $("#form").addEventListener("submit", enviar);
 $("#cancelar").addEventListener("click", () => $("#modal").close());
 $("#modal").addEventListener("click", (ev) => { if (ev.target === ev.currentTarget) ev.currentTarget.close(); });
 
-const rotuloTema = () => { $("#tema").textContent = document.documentElement.dataset.tema === "oscuro" ? "Cambiar a tema claro" : "Cambiar a tema oscuro"; };
-$("#tema").addEventListener("click", () => {
-  const t = document.documentElement.dataset.tema === "oscuro" ? "claro" : "oscuro";
-  document.documentElement.dataset.tema = t;
-  try { localStorage.setItem("tema", t); } catch (e) {}
-  rotuloTema();
-});
-rotuloTema();
-
 /* ---------- Inicio ---------- */
 async function cargar() {
   $("#vista").innerHTML = '<div class="esq"></div><div class="esq"></div><div class="esq"></div>';
   try {
-    const [c, r, v] = await Promise.all(Object.keys(ENT).map((k) => api(`/api/${k}`)));
-    Object.assign(cache, { clientes: c, repartidores: r, envios: v });
+    const [c, r, v, ru] = await Promise.all([...Object.keys(ENT), "rutas"].map((k) => api(`/api/${k}`)));
+    Object.assign(cache, { clientes: c, repartidores: r, envios: v, rutas: ru });
     listo = true;
     ir();
   } catch (err) {

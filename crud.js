@@ -5,8 +5,9 @@ const { col } = require("./db");
 const bad = (mensaje, status = 400) => Object.assign(new Error(mensaje), {status});
 
 const oid = (valor) => {
-    if (!ObjectId.isValid(valor)) throw bad("Id Invalido");
-    return new ObjectId(valor);
+    if (!valor) throw bad("Id Invalido");
+    if (/^[a-fA-F0-9]{24}$/.test(String(valor))) return new ObjectId(valor);
+    return String(valor);
 };
 
 function limpiar(body, campos) {
@@ -25,6 +26,9 @@ function limpiar(body, campos) {
         } else if (tipo === "date") {
             v = new Date(v);
             if (Number.isNaN(v.getTime())) throw bad(`${k} no es una fecha valida`);
+        } else if (tipo === "obj") {
+            if (typeof v !== "object" || Array.isArray(v) || v === null) throw bad(`${k} debe ser un objeto`);
+            v = Object.fromEntries(Object.entries(v).map(([sk, sv]) => [sk, String(sv ?? "").trim()]));
         } else {
             v = String(v).trim();
         }

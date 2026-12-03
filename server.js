@@ -16,16 +16,21 @@ app.use(express.static("public"));
 
 // Tipos: text, number, boolean, id (ObjectId), date
 app.use("/api/clientes", crud("clientes", {
-    nombre: "text", telefono: "text", correo: "text", departamento: "text", direccion: "text"
+    nombre: "text", telefono: "text", correo: "text", direccion: "obj"
 }));
 
 app.use("/api/repartidores", crud("repartidores", {
-    nombre: "text", telefono: "text", zona: "text", disponible: "boolean"
+    nombre: "text", telefono: "text", vehiculo: "text", estado: "text", zona: "text"
 }));
 
 app.use("/api/envios", crud("envios", {
-    clienteId: "id", repartidorId: "id", departamento: "text",
-    descripcion: "text", estado: "text", costo: "number", fecha: "date"
+    codigo_rastreo: "text", cliente_id: "id", repartidor_id: "id", ruta_id: "id",
+    destino: "obj", estado: "text", costo: "number", peso_kg: "number",
+    fecha_envio: "date", fecha_entrega: "date"
+}));
+
+app.use("/api/rutas", crud("rutas", {
+    nombre: "text", descripcion: "text"
 }));
 
 app.use("/api/busquedas", busquedas);
