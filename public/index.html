@@ -3,10 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="dark light">
+  <script>try{document.documentElement.dataset.tema=localStorage.getItem('tema')||'oscuro'}catch(e){document.documentElement.dataset.tema='oscuro'}</script>
   <title>RapidExpress</title>
   <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
+  <script src="catalogos.js?v=4" defer></script>
+  <script src="app.js?v=4" defer></script>
 </head>
 <body>
   <aside id="lateral">
@@ -22,9 +24,11 @@
       <a href="#clientes" data-v="clientes">Clientes <b id="b-clientes"></b></a>
       <a href="#repartidores" data-v="repartidores">Repartidores <b id="b-repartidores"></b></a>
       <a href="#envios" data-v="envios">Envíos <b id="b-envios"></b></a>
+      <a href="#rutas" data-v="rutas">Rutas <b id="b-rutas"></b></a>
       <a href="#busquedas" data-v="busquedas">Búsquedas</a>
     </nav>
     <div class="pie-lat">
+      <button id="tema" type="button" class="sec peq" style="width:100%;margin-bottom:.5rem"></button>
       <p class="autor">Frederick Adrian Benavidez Flores</p>
     </div>
   </aside>
@@ -39,7 +43,7 @@
       <img src="logo.webp" alt="" width="470" height="241" fetchpriority="high" decoding="async">
       <div class="portada-txt">
         <h2>Panel de operaciones</h2>
-        <p>Administre clientes, repartidores y envíos, y consulte las búsquedas clave en un solo lugar.</p>
+        <p>Administre clientes, repartidores, envíos y rutas, y consulte las búsquedas clave en un solo lugar.</p>
         <div class="portada-acc">
           <a class="prim" href="#envios">Ir a envíos</a>
           <a class="sec" href="#busquedas">Ver búsquedas</a>

@@ -1,0 +1,38 @@
+<h2>¿Qué mejoras de UX priorizamos?</h2>
+<p class="subtitle">Selecciona todas las que quieras incluir en esta versión</p>
+
+<div class="options" data-multiselect>
+
+  <div class="option" data-choice="zona-visual" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Asignación de zona visual para repartidores</h3>
+      <p>En la tabla de repartidores, mostrar un badge de zona editable con un clic. Si no tiene zona asignada, aparece un botón <strong>"+ Asignar zona"</strong> en lugar de celda vacía.</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="estado-envio" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Línea de progreso de envío</h3>
+      <p>En la tabla de envíos, reemplazar el pill de estado por una mini barra de progreso visual: Pendiente → En ruta → Entregado. El usuario ve de un vistazo en qué paso está cada envío.</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="dashboard-kpi" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Dashboard más informativo</h3>
+      <p>Agregar al resumen: mapa de calor por departamento, top 3 repartidores del mes y alerta de envíos con más de 3 días en "pendiente".</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="confirmacion-acciones" onclick="toggleSelect(this)">
+    <div class="letter">D</div>
+    <div class="content">
+      <h3>Confirmaciones claras en acciones críticas</h3>
+      <p>Al eliminar un registro, mostrar un diálogo de confirmación con el nombre del registro en lugar de deshacer silencioso. El toast de deshacer se mantiene para ediciones.</p>
+    </div>
+  </div>
+
+</div>

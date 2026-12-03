@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RapidExpress — Mockup</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; display: flex; min-height: 100vh; }
+
+  /* Sidebar */
+  aside { width: 220px; background: #0f172a; border-right: 1px solid #1e293b; display: flex; flex-direction: column; padding: 20px 0; flex-shrink: 0; }
+  .marca { display: flex; align-items: center; gap: 10px; padding: 0 20px 20px; border-bottom: 1px solid #1e293b; margin-bottom: 12px; }
+  .logo-icon { width: 36px; height: 36px; background: linear-gradient(135deg, #8b5cf6, #6d28d9); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .marca-txt strong { display: block; font-size: 14px; font-weight: 700; color: #f1f5f9; }
+  .marca-txt small { font-size: 11px; color: #64748b; }
+  nav a { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; font-size: 13px; color: #94a3b8; text-decoration: none; cursor: pointer; border-left: 3px solid transparent; transition: all 0.15s; }
+  nav a:hover { background: #1e293b; color: #e2e8f0; }
+  nav a.activo { background: #1e1b4b; color: #a78bfa; border-left-color: #8b5cf6; font-weight: 600; }
+  .badge { background: #312e81; color: #a78bfa; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+  .pie-lat { margin-top: auto; padding: 16px 20px; border-top: 1px solid #1e293b; font-size: 11px; color: #475569; }
+
+  /* Main */
+  main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { padding: 16px 24px; border-bottom: 1px solid #1e293b; display: flex; align-items: center; justify-content: space-between; background: #0f172a; }
+  .topbar h1 { font-size: 18px; font-weight: 700; color: #f1f5f9; }
+  .content { padding: 24px; overflow: auto; flex: 1; }
+
+  /* KPIs */
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .kpi { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px 20px; cursor: pointer; transition: border-color 0.15s; }
+  .kpi:hover { border-color: #8b5cf6; }
+  .kpi .label { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; margin-bottom: 6px; }
+  .kpi .valor { font-size: 28px; font-weight: 800; color: #f1f5f9; line-height: 1; }
+  .kpi .sub { font-size: 12px; color: #64748b; margin-top: 4px; }
+  .kpi.alerta { border-color: #f59e0b; }
+  .kpi.alerta .valor { color: #f59e0b; }
+
+  /* Dos columnas */
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .panel { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; }
+  .panel h2 { font-size: 14px; font-weight: 600; color: #cbd5e1; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .panel h2 .ico { font-size: 16px; }
+
+  /* Alerta panel */
+  .alerta-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #334155; }
+  .alerta-item:last-child { border: none; }
+  .alerta-dot { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; flex-shrink: 0; }
+  .alerta-txt { font-size: 12px; color: #94a3b8; flex: 1; }
+  .alerta-dias { font-size: 11px; font-weight: 700; color: #f59e0b; background: #1c1600; border: 1px solid #f59e0b; border-radius: 4px; padding: 1px 6px; }
+
+  /* Top repartidores */
+  .rep-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #334155; }
+  .rep-item:last-child { border: none; }
+  .rep-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #8b5cf6, #6d28d9); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: white; flex-shrink: 0; }
+  .rep-info { flex: 1; }
+  .rep-info strong { font-size: 13px; color: #e2e8f0; display: block; }
+  .rep-info span { font-size: 11px; color: #64748b; }
+  .rep-count { font-size: 20px; font-weight: 800; color: #8b5cf6; }
+
+  /* Tabla repartidores */
+  .tabla-titulo { font-size: 14px; font-weight: 600; color: #cbd5e1; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 10px 12px; font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid #334155; }
+  td { padding: 12px; border-bottom: 1px solid #1e293b; color: #cbd5e1; vertical-align: middle; }
+  tr:hover td { background: #1e293b44; }
+
+  /* Zona badge */
+  .zona-badge { background: #312e81; color: #a78bfa; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid #4c1d95; display: inline-block; }
+  .zona-vacia { color: #8b5cf6; font-size: 12px; cursor: pointer; border: 1px dashed #4c1d95; border-radius: 999px; padding: 3px 10px; background: transparent; display: inline-block; }
+  .zona-vacia:hover { background: #1e1b4b; }
+
+  /* Estado pill */
+  .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+  .pill.activo { background: #052e16; color: #4ade80; border: 1px solid #166534; }
+  .pill.inactivo { background: #1c1917; color: #a8a29e; border: 1px solid #44403c; }
+
+  /* Progress bar envios */
+  .progress-envio { display: flex; align-items: center; gap: 0; }
+  .prog-step { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .prog-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #334155; background: #0f172a; transition: all 0.2s; }
+  .prog-dot.done { background: #8b5cf6; border-color: #8b5cf6; }
+  .prog-dot.current { background: #f59e0b; border-color: #f59e0b; box-shadow: 0 0 0 3px #f59e0b33; }
+  .prog-label { font-size: 9px; color: #475569; white-space: nowrap; }
+  .prog-label.done { color: #8b5cf6; }
+  .prog-label.current { color: #f59e0b; }
+  .prog-line { width: 24px; height: 2px; background: #334155; margin-bottom: 12px; }
+  .prog-line.done { background: #8b5cf6; }
+
+  /* Accent button */
+  .btn-prim { background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: white; border: none; border-radius: 8px; padding: 8px 16px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+  .section-gap { margin-bottom: 24px; }
+  .nota { font-size: 11px; color: #475569; margin-top: 6px; font-style: italic; }
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="marca">
+    <div class="logo-icon">🚀</div>
+    <div class="marca-txt">
+      <strong>RapidExpress</strong>
+      <small>Panel de operaciones</small>
+    </div>
+  </div>
+  <nav>
+    <a href="#" class="activo">📊 Resumen</a>
+    <a href="#">👤 Clientes <span class="badge">24</span></a>
+    <a href="#">🛵 Repartidores <span class="badge">4</span></a>
+    <a href="#">📦 Envíos <span class="badge">20</span></a>
+    <a href="#">🔍 Búsquedas</a>
+  </nav>
+  <div class="pie-lat">Frederick A. Benavidez</div>
+</aside>
+
+<main>
+  <div class="topbar">
+    <h1>Resumen</h1>
+    <button class="btn-prim">+ Nuevo envío &nbsp;<kbd style="background:#6d28d9;border:none;border-radius:4px;padding:1px 5px;font-size:10px;">N</kbd></button>
+  </div>
+
+  <div class="content">
+
+    <!-- KPIs -->
+    <div class="kpis">
+      <div class="kpi">
+        <div class="label">Clientes</div>
+        <div class="valor">24</div>
+        <div class="sub">Registrados</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Repartidores</div>
+        <div class="valor">4</div>
+        <div class="sub">3 activos</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Envíos</div>
+        <div class="valor">20</div>
+        <div class="sub">5 pendientes</div>
+      </div>
+      <div class="kpi alerta">
+        <div class="label">⚠ Atención requerida</div>
+        <div class="valor">3</div>
+        <div class="sub">Envíos +3 días pendiente</div>
+      </div>
+    </div>
+
+    <!-- Panel doble -->
+    <div class="dos section-gap">
+      <div class="panel">
+        <h2><span class="ico">⚠️</span> Envíos pendientes hace más de 3 días</h2>
+        <div class="alerta-item">
+          <div class="alerta-dot"></div>
+          <div class="alerta-txt"><strong style="color:#e2e8f0">SV-2026-0003</strong> — María López</div>
+          <div class="alerta-dias">4 días</div>
+        </div>
+        <div class="alerta-item">
+          <div class="alerta-dot"></div>
+          <div class="alerta-txt"><strong style="color:#e2e8f0">SV-2026-0007</strong> — Carlos Hernández</div>
+          <div class="alerta-dias">5 días</div>
+        </div>
+        <div class="alerta-item">
+          <div class="alerta-dot"></div>
+          <div class="alerta-txt"><strong style="color:#e2e8f0">SV-2026-0011</strong> — Ana Martínez</div>
+          <div class="alerta-dias">3 días</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2><span class="ico">🏆</span> Top repartidores del mes</h2>
+        <div class="rep-item">
+          <div class="rep-avatar">KP</div>
+          <div class="rep-info">
+            <strong>Kevin Portillo</strong>
+            <span>Motocicleta · San Salvador</span>
+          </div>
+          <div class="rep-count">4</div>
+        </div>
+        <div class="rep-item">
+          <div class="rep-avatar">SG</div>
+          <div class="rep-info">
+            <strong>Sandra Guzmán</strong>
+            <span>Camioneta · La Libertad</span>
+          </div>
+          <div class="rep-count">4</div>
+        </div>
+        <div class="rep-item">
+          <div class="rep-avatar">RC</div>
+          <div class="rep-info">
+            <strong>Roberto Chávez</strong>
+            <span>Pick-up · Usulután</span>
+          </div>
+          <div class="rep-count">2</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla repartidores con zona -->
+    <div class="panel section-gap">
+      <div class="tabla-titulo">🛵 Repartidores — zona asignable con un clic</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Vehículo</th>
+            <th>Zona asignada</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Roberto Chávez</td>
+            <td>Pick-up</td>
+            <td><span class="zona-badge">Usulután</span></td>
+            <td><span class="pill activo">● Activo</span></td>
+          </tr>
+          <tr>
+            <td>Kevin Portillo</td>
+            <td>Motocicleta</td>
+            <td><span class="zona-badge">San Salvador</span></td>
+            <td><span class="pill activo">● Activo</span></td>
+          </tr>
+          <tr>
+            <td>Sandra Guzmán</td>
+            <td>Camioneta</td>
+            <td><span class="zona-vacia">+ Asignar zona</span></td>
+            <td><span class="pill activo">● Activo</span></td>
+          </tr>
+          <tr>
+            <td>Miguel Ortiz</td>
+            <td>Motocicleta</td>
+            <td><span class="zona-vacia">+ Asignar zona</span></td>
+            <td><span class="pill inactivo">● Inactivo</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="nota">Clic en "Asignar zona" o en el badge existente para editar directamente desde la tabla.</p>
+    </div>
+
+    <!-- Tabla envíos con progress bar -->
+    <div class="panel">
+      <div class="tabla-titulo">📦 Envíos — progreso visual de estado</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Cliente</th>
+            <th>Destino</th>
+            <th>Progreso</th>
+            <th>Costo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-family:monospace;color:#a78bfa">SV-2026-0012</td>
+            <td>Ana Martínez</td>
+            <td>Usulután</td>
+            <td>
+              <div class="progress-envio">
+                <div class="prog-step">
+                  <div class="prog-dot done"></div>
+                  <div class="prog-label done">Pendiente</div>
+                </div>
+                <div class="prog-line done"></div>
+                <div class="prog-step">
+                  <div class="prog-dot current"></div>
+                  <div class="prog-label current">En ruta</div>
+                </div>
+                <div class="prog-line"></div>
+                <div class="prog-step">
+                  <div class="prog-dot"></div>
+                  <div class="prog-label">Entregado</div>
+                </div>
+              </div>
+            </td>
+            <td style="color:#4ade80;font-weight:600">$26.00</td>
+          </tr>
+          <tr>
+            <td style="font-family:monospace;color:#a78bfa">SV-2026-0015</td>
+            <td>María López</td>
+            <td>San Miguel</td>
+            <td>
+              <div class="progress-envio">
+                <div class="prog-step">
+                  <div class="prog-dot current"></div>
+                  <div class="prog-label current">Pendiente</div>
+                </div>
+                <div class="prog-line"></div>
+                <div class="prog-step">
+                  <div class="prog-dot"></div>
+                  <div class="prog-label">En ruta</div>
+                </div>
+                <div class="prog-line"></div>
+                <div class="prog-step">
+                  <div class="prog-dot"></div>
+                  <div class="prog-label">Entregado</div>
+                </div>
+              </div>
+            </td>
+            <td style="color:#4ade80;font-weight:600">$18.50</td>
+          </tr>
+          <tr>
+            <td style="font-family:monospace;color:#a78bfa">SV-2026-0020</td>
+            <td>Carlos Hernández</td>
+            <td>La Unión</td>
+            <td>
+              <div class="progress-envio">
+                <div class="prog-step">
+                  <div class="prog-dot done"></div>
+                  <div class="prog-label done">Pendiente</div>
+                </div>
+                <div class="prog-line done"></div>
+                <div class="prog-step">
+                  <div class="prog-dot done"></div>
+                  <div class="prog-label done">En ruta</div>
+                </div>
+                <div class="prog-line done"></div>
+                <div class="prog-step">
+                  <div class="prog-dot done"></div>
+                  <div class="prog-label done">Entregado</div>
+                </div>
+              </div>
+            </td>
+            <td style="color:#4ade80;font-weight:600">$17.00</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</main>
+
+</body>
+</html>
