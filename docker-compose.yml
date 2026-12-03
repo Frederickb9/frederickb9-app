@@ -1,0 +1,9 @@
+services:
+  api:
+    build: .
+    image: rapidexpress-api
+    container_name: U20240352
+    env_file: .env
+    ports:
+      - "9025:3000"
+    restart: unless-stopped

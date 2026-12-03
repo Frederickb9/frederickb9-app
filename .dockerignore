@@ -1,4 +1,12 @@
 node_modules
-npm-debug-log
+npm-debug.log
 .env
 .git
+.gitignore
+.claude
+.superpowers
+docs
+skills-lock.json
+docker-compose.yml
+Dockerfile
+README.md
